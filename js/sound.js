@@ -4,6 +4,7 @@
  *   Handys spielen erst nach einem Tippen Ton ab: Es wird gleich beim Laden versucht (klappt z. B. auf Android
  *   oft, wenn man von einer anderen Seite hier herkommt), sonst beim ersten Tippen irgendwo.
  *   Der ♪-Knopf schaltet aus und an; die Wahl gilt für alle Seiten und wird gemerkt.
+ *   Mit data-start (Sekunden) beginnt die Musik später, auch nach jeder Wiederholung.
  * - Nur auf der Hauptseite: Yippie (sounds/yippie.wav, Stille vorn und hinten schon weggeschnitten) beim
  *   Tippen auf "Yes". Er läuft noch auf dieser Seite, weil das iPhone auf der neuen Seite keinen Ton von selbst
  *   abspielen würde. Danach öffnet sich die Yes-Seite.
@@ -19,9 +20,28 @@
   if (!btn) return;
 
   const music = new Audio(btn.dataset.src);
-  music.loop = true;
+  const START = Number(btn.dataset.start) || 0;
+  music.loop = START === 0;          // mit Startpunkt selbst wiederholen, sonst finge sie wieder bei 0 an
   music.volume = Number(btn.dataset.volume) || 0.5;
   music.preload = 'auto';
+
+  // An den Startpunkt springen, sobald das geht. Das iPhone lädt erst beim Abspielen und ignoriert
+  // ein früheres Springen, deshalb beim Start der Wiedergabe noch einmal prüfen.
+  let positioned = START === 0;
+  function toStart() {
+    if (positioned || music.readyState < 1) return;
+    try {
+      music.currentTime = START;
+      positioned = true;
+    } catch (e) { /* noch nicht möglich */ }
+  }
+  music.addEventListener('loadedmetadata', toStart);
+  music.addEventListener('playing', toStart);
+  music.addEventListener('ended', () => {
+    positioned = false;
+    toStart();
+    play();
+  });
 
   const store = {
     get() {

@@ -28,19 +28,27 @@
       gap: 22px;
       padding: 16px;
       pointer-events: none;
+      /* Regen hinter Katze und Text sanft ausblenden */
+      background: radial-gradient(ellipse 55% 32% at 50% 50%, rgba(5, 4, 9, 0.95) 40%, rgba(5, 4, 9, 0) 100%);
     }
 
+    /* Katze: jedes Zeichen absolut gesetzt (siehe js/no.js), 1 em = ein breites Zeichen */
     #cat {
+      position: relative;
+      width: 9.8em;
+      height: 12.4em;
       margin: 0;
-      font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
-      font-weight: 700;
-      font-size: clamp(1.1rem, 6vw, 2rem);
-      line-height: 1.1;
-      white-space: pre;
-      color: #c9c4d8;
-      text-shadow: 0 0 6px rgba(201, 196, 216, 0.5), 0 0 2px #000;
+      font-family: "MS PGothic", "MS Gothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+        "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", sans-serif;
+      font-size: clamp(16px, 6.2vw, 30px);
+      color: #e6dcff;
+      text-shadow: 0 0 6px rgba(209, 168, 255, 0.55), 0 0 2px #000;
     }
-    #cat .tear { color: #7fc8ff; text-shadow: 0 0 6px rgba(127, 200, 255, 0.9); }
+    #cat span {
+      position: absolute;
+      line-height: 1;
+      white-space: pre;
+    }
 
     #sad h1 {
       margin: 0;
@@ -61,8 +69,8 @@
   <pre id="art" aria-hidden="true"></pre>
   <button id="music" type="button" aria-pressed="true" data-src="sounds/love-lost.mp3" data-volume="0.35">♪ on</button>
   <main id="sad">
-    <pre id="cat" role="img" aria-label="a crying cat"></pre>
-    <h1>wrong answer :(</h1>
+    <div id="cat" role="img" aria-label="a sitting cat"></div>
+    <h1>Frech</h1>
     <a class="btn" href="index.html">try again</a>
   </main>
 

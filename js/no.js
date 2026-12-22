@@ -1,6 +1,6 @@
 /*
- * Nein-Seite: weinende ASCII-Katze im Regen. Die Tränen laufen abwechselnd aus beiden Augen
- * herunter, im Hintergrund fällt ASCII-Regen. Der Button führt zurück zur Frage.
+ * Nein-Seite: sitzende Text-Katze im japanischen Stil im Regen und "Frech". Die Schwanzspitze wackelt,
+ * ab und zu zuckt ein Ohr, im Hintergrund fällt ASCII-Regen. Der Button führt zurück zur Frage.
  *
  * Debug: ?at=MS zeigt den Zustand nach MS ms als Standbild.
  */
@@ -13,36 +13,39 @@
 
   // ---------- Katze ----------
 
-  const CAT = [
-    '   /\\_____/\\   ',
-    '  /  T   T  \\  ',
-    ' ( ==  ^  == ) ',
-    '  )   /-\\   (  ',
-    ' (           ) ',
-    ' (  |     |  ) ',
-    '(___|_____|___)',
+  // Sitzende Katze im Stil der klassischen japanischen Text-Katze (ミ＿xノ).
+  // Die Zeichen sind unterschiedlich breit und jede Schrift setzt sie anders. Deshalb bekommt jedes
+  // Zeichen eine feste Position, dann passt die Katze auf jedem Handy zusammen.
+  // Einträge: [Zeile, x, Zeichen]; x in Pixeln der Vorlage, 43 px = 1 em.
+  const UNIT = 43, X0 = 40, ROW = 1.25;
+  const GLYPHS = [
+    [0, 300, '＿'], [0, 343, '＿'],
+    [1, 228, '／'], [1, 264, '＞'], [1, 408, 'フ', 'ear'],
+    [2, 232, '|'], [2, 318, '_'], [2, 392, '_'], [2, 440, 'l'],
+    [3, 195, '／'], [3, 238, '`'], [3, 262, 'ミ'], [3, 300, '＿'], [3, 352, 'x'], [3, 376, 'ノ'],
+    [4, 160, '/'], [4, 392, '|'],
+    [5, 142, '/'], [5, 226, 'ヽ'], [5, 372, 'ﾉ'],
+    [6, 122, '│'], [6, 240, '|'], [6, 298, '|'], [6, 358, '|'],
+    [7, 45, '／'], [7, 86, '￣'], [7, 130, '|'], [7, 256, '|'], [7, 314, '|'], [7, 374, '|'],
+    [8, 45, '|'], [8, 66, '('], [8, 86, '￣'], [8, 128, 'ヽ'], [8, 170, '＿'], [8, 212, '_'],
+    [8, 236, 'ヽ'], [8, 272, '_'], [8, 298, ')'], [8, 312, '_'], [8, 334, '＿'], [8, 380, ')'],
+    [9, 45, '＼'], [9, 86, '二'], [9, 128, 'つ', 'tail'],
   ];
-  const EYES = [5, 9];          // Spalten der Augen
-  const TEAR_ROWS = [2, 3, 4, 5];  // dort laufen die Tränen herunter (an den Spalten ist überall frei)
-  const TEAR_MS = 260;
   const catEl = document.getElementById('cat');
+  const parts = {};
+  GLYPHS.forEach(([row, x, ch, name]) => {
+    const el = document.createElement('span');
+    el.textContent = ch;
+    el.style.left = `${((x - X0) / UNIT).toFixed(3)}em`;
+    el.style.top = `${(row * ROW).toFixed(3)}em`;
+    if (name) parts[name] = el;
+    catEl.appendChild(el);
+  });
 
   function drawCat(t) {
-    const step = Math.floor(t / TEAR_MS);
-    const cells = CAT.map((line) => [...line]);
-    const tears = new Set();
-    EYES.forEach((col, k) => {
-      // rechtes Auge versetzt, damit nicht beide gleichzeitig tropfen
-      const pos = (step + k * 2) % (TEAR_ROWS.length + 1);
-      if (pos < TEAR_ROWS.length) {
-        const row = TEAR_ROWS[pos];
-        cells[row][col] = pos === 0 ? "'" : pos === TEAR_ROWS.length - 1 ? '.' : ':';
-        tears.add(`${row},${col}`);
-      }
-    });
-    catEl.innerHTML = cells
-      .map((row, y) => row.map((ch, x) => (tears.has(`${y},${x}`) ? `<span class="tear">${ch}</span>` : ch)).join(''))
-      .join('\n');
+    // Schwanzspitze wackelt, ab und zu zuckt ein Ohr
+    parts.tail.textContent = Math.floor(t / 600) % 2 ? 'っ' : 'つ';
+    parts.ear.textContent = t % 4200 > 3950 ? 'ﾌ' : 'フ';
   }
 
   // ---------- Regen ----------
