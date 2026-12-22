@@ -1,11 +1,12 @@
 /*
- * Sounds, für Hauptseite und Nein-Seite:
+ * Sounds, für Hauptseite, Nein-Seite und Yes-Seite:
  * - Hintergrundmusik: Datei und Lautstärke stehen am ♪-Knopf (data-src, data-volume) und laufen in Schleife.
  *   Handys spielen erst nach einem Tippen Ton ab: Es wird gleich beim Laden versucht (klappt z. B. auf Android
  *   oft, wenn man von einer anderen Seite hier herkommt), sonst beim ersten Tippen irgendwo.
  *   Der ♪-Knopf schaltet aus und an; die Wahl gilt für alle Seiten und wird gemerkt.
  *   Mit data-start (Sekunden) beginnt die Musik später, auch nach jeder Wiederholung.
- *   Solange sie noch nicht läuft, steht am Knopf "♪ press for music".
+ *   Mit data-gap (Sekunden) kommt nach jedem Durchlauf eine Pause (Yes-Seite: Yippie alle paar Sekunden).
+ *   Solange noch nichts läuft, steht am Knopf "♪ press for music" (oder der Text aus data-hint).
  * - Nur auf der Hauptseite: Yippie (sounds/yippie.wav, Stille vorn und hinten schon weggeschnitten) beim
  *   Tippen auf "Yes". Er läuft noch auf dieser Seite, weil das iPhone auf der neuen Seite keinen Ton von selbst
  *   abspielen würde. Danach öffnet sich die Yes-Seite.
@@ -21,9 +22,12 @@
   if (!btn) return;
 
   const START = Number(btn.dataset.start) || 0;
+  const GAP = Number(btn.dataset.gap) || 0;
+  const HINT = btn.dataset.hint || 'press for music';
   // "#t=20" lässt den Browser selbst bei Sekunde 20 anfangen (Media Fragments, auch Safari)
   const music = new Audio(START ? `${btn.dataset.src}#t=${START}` : btn.dataset.src);
-  music.loop = START === 0;          // mit Startpunkt selbst wiederholen, sonst finge sie wieder bei 0 an
+  // mit Startpunkt oder Pause selbst wiederholen, sonst finge sie sofort wieder bei 0 an
+  music.loop = START === 0 && GAP === 0;
   music.volume = Number(btn.dataset.volume) || 0.5;
   music.preload = 'auto';
 
@@ -45,11 +49,27 @@
     try { music.currentTime = START; } catch (e) { /* noch nicht möglich, beim nächsten Mal */ }
   }
   ['loadedmetadata', 'playing', 'timeupdate'].forEach((type) => music.addEventListener(type, ensureStart));
-  music.addEventListener('ended', () => {
-    reached = false;
-    firstTry = null;
-    ensureStart();
+  let started = false;     // läuft schon (auch während der Pause zwischen zwei Durchläufen)
+  let gapTimer = null;
+
+  function again() {
+    gapTimer = null;
+    if (START) {
+      // Am Ende steht currentTime hinter dem Startpunkt: erst zurückspringen, dann prüft ensureStart
+      // beim Abspielen, ob der Sprung geklappt hat (sonst stumm nachspringen)
+      try { music.currentTime = START; } catch (e) { /* dann eben über ensureStart */ }
+      reached = false;
+      firstTry = null;
+    }
     play();
+  }
+  music.addEventListener('ended', () => {
+    if (GAP) gapTimer = setTimeout(again, GAP * 1000);
+    else again();
+  });
+  music.addEventListener('playing', () => {
+    started = true;
+    render();
   });
 
   const store = {
@@ -66,33 +86,36 @@
 
   // Drei Zustände: läuft ("♪ on"), ausgeschaltet ("♪ off") oder wartet noch aufs erste Tippen
   function render() {
-    const waiting = wanted && music.paused && !leaving;
-    btn.textContent = waiting ? '♪ press for music' : wanted ? '♪ on' : '♪ off';
+    const waiting = wanted && !started && !leaving;
+    btn.textContent = waiting ? `♪ ${HINT}` : wanted ? '♪ on' : '♪ off';
     btn.classList.toggle('hint', waiting);
-    btn.setAttribute('aria-pressed', String(wanted && !music.paused));
-    btn.setAttribute('aria-label', waiting ? 'press for music' : wanted ? 'music on' : 'music off');
+    btn.setAttribute('aria-pressed', String(wanted && started));
+    btn.setAttribute('aria-label', waiting ? HINT : wanted ? 'music on' : 'music off');
   }
 
   function play() {
-    if (!wanted || leaving || !music.paused) return;
+    if (!wanted || leaving || gapTimer || !music.paused) return;
     const p = music.play();
     if (p && p.catch) p.catch(() => {});   // noch nicht erlaubt: beim nächsten Tippen wieder versuchen
   }
 
-  music.addEventListener('play', render);
-  music.addEventListener('pause', render);
   // ohne Musikdatei gibt es auch keinen Knopf
   music.addEventListener('error', () => btn.remove());
 
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (wanted && music.paused) {
+    if (wanted && !started) {
       play();                    // wartet noch: jetzt starten
     } else {
       wanted = !wanted;
       store.set(wanted ? 'on' : 'off');
-      if (wanted) play();
-      else music.pause();
+      if (wanted) {
+        play();
+      } else {
+        clearTimeout(gapTimer);
+        gapTimer = null;
+        music.pause();
+      }
     }
     render();
   });
