@@ -70,7 +70,7 @@
   transition: transform 0.2s ease-out;
 }
 
-/* Kleiner Musik-Schalter oben rechts; erst sichtbar, wenn die Musik geladen werden kann */
+/* Kleiner Musik-Schalter oben rechts, immer sichtbar */
 #music {
   position: fixed;
   top: calc(10px + env(safe-area-inset-top));
@@ -86,13 +86,24 @@
   font-size: 1.3rem;
   line-height: 1.2;
   cursor: pointer;
-  visibility: hidden;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
-#music.ready {
-  visibility: visible;
+/* wartet noch aufs erste Tippen: sanft pulsieren, damit man den Hinweis sieht */
+#music.hint {
+  color: #ffd2e4;
+  border-color: rgba(255, 143, 184, 0.7);
+  animation: music-hint 1.6s ease-in-out infinite;
+}
+
+@keyframes music-hint {
+  0%, 100% { box-shadow: 0 0 4px rgba(255, 143, 184, 0.3); }
+  50% { box-shadow: 0 0 14px rgba(255, 143, 184, 0.85); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #music.hint { animation: none; }
 }
 
 #music[aria-pressed="false"] {

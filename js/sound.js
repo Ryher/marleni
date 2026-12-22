@@ -5,6 +5,7 @@
  *   oft, wenn man von einer anderen Seite hier herkommt), sonst beim ersten Tippen irgendwo.
  *   Der ♪-Knopf schaltet aus und an; die Wahl gilt für alle Seiten und wird gemerkt.
  *   Mit data-start (Sekunden) beginnt die Musik später, auch nach jeder Wiederholung.
+ *   Solange sie noch nicht läuft, steht am Knopf "♪ press for music".
  * - Nur auf der Hauptseite: Yippie (sounds/yippie.wav, Stille vorn und hinten schon weggeschnitten) beim
  *   Tippen auf "Yes". Er läuft noch auf dieser Seite, weil das iPhone auf der neuen Seite keinen Ton von selbst
  *   abspielen würde. Danach öffnet sich die Yes-Seite.
@@ -19,27 +20,35 @@
   const yes = document.getElementById('yes');
   if (!btn) return;
 
-  const music = new Audio(btn.dataset.src);
   const START = Number(btn.dataset.start) || 0;
+  // "#t=20" lässt den Browser selbst bei Sekunde 20 anfangen (Media Fragments, auch Safari)
+  const music = new Audio(START ? `${btn.dataset.src}#t=${START}` : btn.dataset.src);
   music.loop = START === 0;          // mit Startpunkt selbst wiederholen, sonst finge sie wieder bei 0 an
   music.volume = Number(btn.dataset.volume) || 0.5;
   music.preload = 'auto';
 
-  // An den Startpunkt springen, sobald das geht. Das iPhone lädt erst beim Abspielen und ignoriert
-  // ein früheres Springen, deshalb beim Start der Wiedergabe noch einmal prüfen.
-  let positioned = START === 0;
-  function toStart() {
-    if (positioned || music.readyState < 1) return;
-    try {
-      music.currentTime = START;
-      positioned = true;
-    } catch (e) { /* noch nicht möglich */ }
+  // Absicherung, falls ein Browser den Startpunkt ignoriert (das iPhone verwirft frühes Springen
+  // stillschweigend): solange die Musik noch vor dem Startpunkt steht, stumm schalten und hinspringen.
+  // Nach 3 s Versuchen spielt sie notfalls trotzdem hörbar weiter.
+  let reached = START === 0;
+  let firstTry = null;
+  function ensureStart() {
+    if (reached) return;
+    const now = performance.now();
+    if (firstTry === null && !music.paused) firstTry = now;
+    if (music.currentTime >= START - 0.5 || (firstTry !== null && now - firstTry > 3000)) {
+      reached = true;
+      music.muted = false;
+      return;
+    }
+    music.muted = true;
+    try { music.currentTime = START; } catch (e) { /* noch nicht möglich, beim nächsten Mal */ }
   }
-  music.addEventListener('loadedmetadata', toStart);
-  music.addEventListener('playing', toStart);
+  ['loadedmetadata', 'playing', 'timeupdate'].forEach((type) => music.addEventListener(type, ensureStart));
   music.addEventListener('ended', () => {
-    positioned = false;
-    toStart();
+    reached = false;
+    firstTry = null;
+    ensureStart();
     play();
   });
 
@@ -55,10 +64,13 @@
   let wanted = store.get() !== 'off';
   let leaving = false;
 
+  // Drei Zustände: läuft ("♪ on"), ausgeschaltet ("♪ off") oder wartet noch aufs erste Tippen
   function render() {
-    btn.textContent = wanted ? '♪ on' : '♪ off';
-    btn.setAttribute('aria-pressed', String(wanted));
-    btn.setAttribute('aria-label', wanted ? 'music on' : 'music off');
+    const waiting = wanted && music.paused && !leaving;
+    btn.textContent = waiting ? '♪ press for music' : wanted ? '♪ on' : '♪ off';
+    btn.classList.toggle('hint', waiting);
+    btn.setAttribute('aria-pressed', String(wanted && !music.paused));
+    btn.setAttribute('aria-label', waiting ? 'press for music' : wanted ? 'music on' : 'music off');
   }
 
   function play() {
@@ -67,16 +79,21 @@
     if (p && p.catch) p.catch(() => {});   // noch nicht erlaubt: beim nächsten Tippen wieder versuchen
   }
 
-  // Knopf erst zeigen, wenn es die Musik wirklich gibt
-  music.addEventListener('canplay', () => btn.classList.add('ready'), { once: true });
+  music.addEventListener('play', render);
+  music.addEventListener('pause', render);
+  // ohne Musikdatei gibt es auch keinen Knopf
   music.addEventListener('error', () => btn.remove());
 
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
-    wanted = !wanted;
-    store.set(wanted ? 'on' : 'off');
-    if (wanted) play();
-    else music.pause();
+    if (wanted && music.paused) {
+      play();                    // wartet noch: jetzt starten
+    } else {
+      wanted = !wanted;
+      store.set(wanted ? 'on' : 'off');
+      if (wanted) play();
+      else music.pause();
+    }
     render();
   });
 
