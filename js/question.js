@@ -3,12 +3,14 @@
  * springt er an eine zufällige freie Stelle im sichtbaren Bereich.
  * Auf dem Handy passiert das schon bei pointerdown/touchstart, also bevor ein Klick entsteht.
  * "Yes" springt dabei jedes Mal auf den alten Platz von "No".
+ * Beim dritten Versuch, "No" zu erwischen, geht es auf die Nein-Seite (no.html).
  */
 (function (root) {
   'use strict';
 
   const EDGE = 16;   // Mindestabstand zum Bildschirmrand
   const GAP = 12;    // Mindestabstand zu Frage und Yes
+  const NO_TRIES = 3; // beim wievielten Versuch es auf die Nein-Seite geht
 
   const question = document.getElementById('question');
   const answers = document.getElementById('answers');
@@ -16,6 +18,7 @@
   const no = document.getElementById('no');
 
   let lastFlee = 0;
+  let tries = 0;
 
   function viewport() {
     let w = document.documentElement.clientWidth || window.innerWidth;
@@ -89,6 +92,10 @@
     const now = performance.now();
     if (now - lastFlee < 250) return;
     lastFlee = now;
+    if (++tries >= NO_TRIES) {
+      location.href = 'no.html';
+      return;
+    }
     const [px, py] = pointOf(e);
     jump(px, py);
     no.blur();
@@ -128,6 +135,11 @@
       jump(-1e4, -1e4, false);
     }
   }
+
+  // Zurück-Taste aus dem Cache: wieder bei null anfangen
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) tries = 0;
+  });
 
   window.addEventListener('resize', refit);
   window.addEventListener('orientationchange', refit);

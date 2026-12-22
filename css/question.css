@@ -59,3 +59,42 @@
 #yes.moved {
   position: fixed;
 }
+
+/* Nach dem Tippen auf "Yes", während der Yippie läuft */
+#yes.chosen {
+  border-color: #ff8fb8;
+  color: #ffd2e4;
+  text-shadow: 0 0 12px rgba(255, 143, 184, 1);
+  box-shadow: 0 0 22px rgba(255, 143, 184, 0.8), inset 0 0 10px rgba(255, 143, 184, 0.4);
+  transform: scale(1.12);
+  transition: transform 0.2s ease-out;
+}
+
+/* Kleiner Musik-Schalter oben rechts; erst sichtbar, wenn die Musik geladen werden kann */
+#music {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  z-index: 3;
+  margin: 0;
+  padding: 2px 10px;
+  border: 1px solid rgba(143, 95, 214, 0.45);
+  border-radius: 4px;
+  background: rgba(5, 4, 9, 0.75);
+  color: #c39bf5;
+  font-family: "VT323", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  cursor: pointer;
+  visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#music.ready {
+  visibility: visible;
+}
+
+#music[aria-pressed="false"] {
+  color: #6c6480;
+}

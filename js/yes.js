@@ -262,6 +262,7 @@
     ],
   ];
   const CAT_W = 26;
+  const CAT_COLORS = 9;
   const MIRROR = { '/': '\\', '\\': '/', '(': ')', ')': '(', '<': '>', '>': '<' };
   const mirror = (s) => [...s].reverse().map((c) => MIRROR[c] || c).join('');
   let cats = [];
@@ -273,12 +274,14 @@
     const catFont = Math.max(9, fontSize * 1.9);
     const w = window.innerWidth, h = window.innerHeight;
     const catW = CAT_W * catFont * charW;
+    // jede Katze bekommt eine andere, zufällige Farbe (.cat0 bis .cat8 in yes.html)
+    const colors = [...Array(CAT_COLORS).keys()].sort(() => Math.random() - 0.5);
     cats = Array.from({ length: w > 900 ? 5 : 3 }, (_, i) => {
       const el = document.createElement('pre');
-      el.className = `cat cat${i % 4}`;
+      el.className = `cat cat${colors[i % CAT_COLORS]}`;
       el.setAttribute('aria-hidden', 'true');
       el.style.fontSize = `${catFont}px`;
-      document.body.insertBefore(el, document.getElementById('heart'));
+      pre.after(el);
       return {
         el,
         catW,
@@ -388,6 +391,8 @@
   // ---------- Ausgabe ----------
 
   function draw(t) {
+    // Der rAF-Zeitstempel kann knapp vor dem Start liegen; negative Zeiten würden die Katzen-Frames zerschießen
+    t = Math.max(0, t);
     // neue Blumen in den statischen Puffer zeichnen
     const due = reduced ? flowers.length : Math.min(flowers.length, Math.floor(t / APPEAR_MS));
     while (shown < due) drawFlower(flowers[shown++]);

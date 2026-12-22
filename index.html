@@ -15,6 +15,7 @@
 <body>
   <pre id="art" aria-hidden="true"></pre>
   <h1 id="question">Can I be your Boyfriend?</h1>
+  <button id="music" type="button" aria-pressed="true" data-src="sounds/music.mp3" data-volume="0.6">♪ on</button>
   <div id="answers">
     <a id="yes" class="btn" href="yes.html">Yes</a>
     <button id="no" class="btn" type="button">No</button>
@@ -22,6 +23,7 @@
 
   <script src="js/bloom.js"></script>
   <script src="js/question.js"></script>
+  <script src="js/sound.js"></script>
   <script>
     // Debug: ?at=3000 zeigt den Zustand nach 3 s als Standbild
     const params = new URLSearchParams(location.search);
@@ -32,7 +34,7 @@
         document.getElementById('question').classList.add('visible');
         Question.show();
         // Yes-Seite schon mal im Hintergrund laden, damit sie nach dem Tippen sofort da ist
-        ['yes.html', 'js/yes.js', 'js/confetti.js'].forEach((url) => {
+        ['yes.html', 'js/yes.js', 'js/confetti.js', 'js/together.js', 'no.html', 'js/no.js'].forEach((url) => {
           fetch(url).catch(() => {});
         });
       },

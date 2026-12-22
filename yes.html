@@ -11,22 +11,6 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <style>
-    #heart {
-      position: fixed;
-      top: 9vh;
-      left: 16px;
-      right: 16px;
-      z-index: 1;
-      margin: 0;
-      text-align: center;
-      font-family: "VT323", ui-monospace, Menlo, Consolas, monospace;
-      font-size: clamp(3rem, 20vw, 6rem);
-      font-weight: 400;
-      line-height: 1;
-      color: #ff8fb8;
-      text-shadow: 0 0 18px rgba(255, 143, 184, 0.85), 0 0 2px #000;
-    }
-
     /* weitere Blütenfarben der Wiese: Weiß, Rosa, Blau, Gelb */
     #art .pw-0 { color: #9a96a8; }
     #art .pw-1 { color: #d9d6e6; }
@@ -55,7 +39,7 @@
     #art .g0 { color: #2d5a33; }
     #art .g1 { color: #43804a; }
 
-    /* fliegende Katzen: eigene Ebene über den Bergen, unter dem Herz */
+    /* fliegende Katzen: eigene Ebene über den Bergen */
     .cat {
       position: fixed;
       top: 0;
@@ -69,17 +53,44 @@
       user-select: none;
       will-change: transform;
     }
+    /* Katzenfarben: Weiß, Orange, Grau, Lila, Hell-Lila, Pink, Rosa, Blau, Hellblau */
     .cat0 { color: #f4eeff; text-shadow: 0 0 4px rgba(255, 255, 255, 0.6); }
     .cat1 { color: #ffb36b; text-shadow: 0 0 4px rgba(255, 179, 107, 0.6); }
     .cat2 { color: #c9c4d8; text-shadow: 0 0 4px rgba(201, 196, 216, 0.5); }
-    .cat3 { color: #d1a8ff; text-shadow: 0 0 4px rgba(209, 168, 255, 0.6); }
+    .cat3 { color: #a26be6; text-shadow: 0 0 4px rgba(162, 107, 230, 0.6); }
+    .cat4 { color: #dcc2ff; text-shadow: 0 0 4px rgba(220, 194, 255, 0.6); }
+    .cat5 { color: #ff6fae; text-shadow: 0 0 4px rgba(255, 111, 174, 0.6); }
+    .cat6 { color: #ffb8d6; text-shadow: 0 0 4px rgba(255, 184, 214, 0.6); }
+    .cat7 { color: #6f8cff; text-shadow: 0 0 4px rgba(111, 140, 255, 0.6); }
+    .cat8 { color: #9fd8ff; text-shadow: 0 0 4px rgba(159, 216, 255, 0.6); }
+
+    /* kleiner Zusammen-seit-Zähler unten, dunkles Kärtchen, damit er vor der Wiese lesbar bleibt */
+    #together {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 1;
+      margin: 0;
+      padding: 2px 12px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-family: "VT323", ui-monospace, Menlo, Consolas, monospace;
+      font-size: clamp(1rem, 4.6vw, 1.35rem);
+      line-height: 1.2;
+      color: #ffd2e4;
+      background: rgba(5, 4, 9, 0.62);
+      border-radius: 999px;
+      text-shadow: 0 0 8px rgba(255, 143, 184, 0.6);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
   <pre id="art" aria-hidden="true"></pre>
-  <h1 id="heart">&lt;3</h1>
+  <p id="together"></p>
 
   <script src="js/yes.js"></script>
+  <script src="js/together.js"></script>
   <!-- selbstgebautes Konfetti, ohne externe Bibliothek -->
   <script src="js/confetti.js"></script>
 </body>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1a2e">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Marleni</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/question.css">
+  <style>
+    /* Regen im Hintergrund, gedämpft, damit die Katze im Vordergrund bleibt */
+    #art { color: #3d4f99; }
+    #art .drop-1 { color: #5b78e6; }
+    #art .splash { color: #7f93d9; }
+
+    #sad {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 16px;
+      pointer-events: none;
+    }
+
+    #cat {
+      margin: 0;
+      font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+      font-weight: 700;
+      font-size: clamp(1.1rem, 6vw, 2rem);
+      line-height: 1.1;
+      white-space: pre;
+      color: #c9c4d8;
+      text-shadow: 0 0 6px rgba(201, 196, 216, 0.5), 0 0 2px #000;
+    }
+    #cat .tear { color: #7fc8ff; text-shadow: 0 0 6px rgba(127, 200, 255, 0.9); }
+
+    #sad h1 {
+      margin: 0;
+      text-align: center;
+      font-family: "VT323", ui-monospace, Menlo, Consolas, monospace;
+      font-size: clamp(2.4rem, 11vw, 4rem);
+      font-weight: 400;
+      line-height: 1;
+      text-shadow: 0 0 10px rgba(195, 155, 245, 0.9), 0 0 2px #000;
+    }
+
+    #sad .btn {
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <pre id="art" aria-hidden="true"></pre>
+  <button id="music" type="button" aria-pressed="true" data-src="sounds/love-lost.mp3" data-volume="0.35">♪ on</button>
+  <main id="sad">
+    <pre id="cat" role="img" aria-label="a crying cat"></pre>
+    <h1>wrong answer :(</h1>
+    <a class="btn" href="index.html">try again</a>
+  </main>
+
+  <script src="js/no.js"></script>
+  <script src="js/sound.js"></script>
+</body>
+</html>
