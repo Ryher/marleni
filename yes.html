@@ -64,18 +64,18 @@
     .cat7 { color: #6f8cff; text-shadow: 0 0 4px rgba(111, 140, 255, 0.6); }
     .cat8 { color: #9fd8ff; text-shadow: 0 0 4px rgba(159, 216, 255, 0.6); }
 
-    /* kleiner Zusammen-seit-Zähler unten, dunkles Kärtchen, damit er vor der Wiese lesbar bleibt */
+    /* Zusammen-seit-Zähler in der Bildschirmmitte, dunkles Kärtchen, damit er vor den Bergen lesbar bleibt */
     #together {
       position: fixed;
       left: 50%;
-      bottom: calc(12px + env(safe-area-inset-bottom));
+      top: 50%;
       z-index: 1;
       margin: 0;
       padding: 3px 14px;
-      transform: translateX(-50%);
+      transform: translate(-50%, -50%);
       white-space: nowrap;
       font-family: "VT323", ui-monospace, Menlo, Consolas, monospace;
-      font-size: clamp(1.3rem, 6vw, 1.9rem);
+      font-size: clamp(1.3rem, 6.8vw, 2.4rem);
       line-height: 1.2;
       color: #ffd2e4;
       background: rgba(5, 4, 9, 0.62);

@@ -1,5 +1,5 @@
 /*
- * Kleiner Zähler unten auf der Yes-Seite: wie lange wir schon zusammen sind.
+ * Zähler in der Mitte der Yes-Seite: wie lange wir schon zusammen sind.
  * Zusammengekommen am 18.12.2026 um 23:39 deutscher Zeit (MEZ, UTC+1), fest mit
  * Zeitzone angegeben, damit es auf jedem Handy gleich zählt.
  */
